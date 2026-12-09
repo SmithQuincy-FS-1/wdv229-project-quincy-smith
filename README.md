@@ -3,7 +3,7 @@
 
 # Project Name: WDP2 Portfolio Project
 
-### Student First & Last Name
+### Smith Quincy
 
 🆔 &nbsp; 000#######
 
@@ -44,32 +44,32 @@ Post your link here, so you have easy access to it.
 <br>
 
 ### Milestone 2
-⚙️ Overview - Write overview here.
+⚙️ Overview - For Milestone 2, I set up my repository and dev branch,adapted my Milestone 1 Figma prototype into a working React application built with Vite, and implemented React Routing across four core views( DashboardPage, SearchPage, UserSettingPage, and RecipeDetailPage)
 <br>
-🌵 Challenges - Write challenges here.
+🌵 Challenges - Getting the Vite development server running smoothly after moving the project out of the trash bin, the startup block took extra troubleshooting, and making sure all navigation links, page views, and GitHub tracking items
 <br>
-🏆 Accomplishments - Write Accomplishments here.
+🏆 Accomplishments I got the React project compiling and running locally in Vite on the dev branch, carried over my visual direction and recipe/dietary data into working components, and wired up React Router routes for the dashboard, search, user/settings, and recipe detail views.
 <br>
-🔮 Next Steps - Write your next steps here.
+🔮 Next Steps - Next, I will expand each page with richer interactive functionality and real content, finish updating the repository's README.md and GitHub Kanban board/issues/milestone tracking, and push my completed Milestone 2 work from dev to my LastName_FirstName_Milestone2 branch.
 
 <br>
 
 Please discuss the following:  
 #### Page #1   
-- Name  
-- Purpose   
+- Name  DashboardPage (Dashboard / Home)
+- Purpose  Serves as the main landing view where users see their profile summary, quick dietary filter tags, and featured recipe cards (Garlic Herb Lamb Chops and Crispy Chickpeas & Herb Bowl) with navigation into the rest of the app.    
 
 #### Page #2   
-- Name  
-- Purpose   
+- Name  SearchPage (Search)
+- Purpose   Provides a dedicated view for searching and browsing recipes by keyword, ingredients, or dietary preferences so users can quickly find dishes that match what they want to make.
 
 #### Page #3   
-- Name  
-- Purpose   
+- Name  UserSettingsPage (User / Settings)
+- Purpose   Lets users view and manage their profile details, preferences, and app settings (such as dietary tags or account options) in one place.
 
 #### Page #4   
-- Name  
-- Purpose   
+- Name  RecipeDetailPage (Detail Page / /recipe/:id)
+- Purpose   Displays detailed information for a selected recipe—such as preparation time, dietary tags, ingredients, and instructions—when a user clicks a recipe link from the dashboard or search view.
 
 #### Remember that creating a project board, issues, and milestones is 50% of your grade!     
 If you are having trouble, contact your instructor ASAP, you might need to be part of the ePortoflio group to have better access.
