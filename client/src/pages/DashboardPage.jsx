@@ -1,78 +1,67 @@
-// src/pages/DashboardPage.jsx
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { recipes, dietaryFilters } from "../data/recipes";
+import axios from "axios";
 
 export default function DashboardPage() {
-  let [selectedDiet, setSelectedDiet] = useState("");
-  let [userName] = useState("Quincy");
+  const [featured, setFeatured] = useState(null);
+  const [categories, setCategories] = useState([]);
 
-  let visibleRecipes = selectedDiet
-    ? recipes.filter(function (item) {
-        return (
-          item.diet.toLowerCase() === selectedDiet.toLowerCase() ||
-          item.dietaryTags.includes(selectedDiet)
-        );
-      })
-    : recipes;
+  useEffect(() => {
+    axios
+      .get("https://www.themealdb.com/api/json/v1/1/random.php")
+      .then((res) => setFeatured(res.data.meals?.[0] || null));
 
-  function handleDietClick(dietLabel) {
-    if (selectedDiet === dietLabel) {
-      setSelectedDiet("");
-    } else {
-      setSelectedDiet(dietLabel);
-    }
-  }
+    axios
+      .get("https://www.themealdb.com/api/json/v1/1/categories.php")
+      .then((res) => setCategories(res.data.categories?.slice(0, 6) || []));
+  }, []);
 
   return (
-    <main>
-      <section aria-label="Profile and Quick Filters">
-        <h1>Home</h1>
-        <p>
-          <strong>{userName}</strong>{" "}
-          <Link to="/settings">Edit</Link>
-        </p>
+    <main className="page">
+      <div className="page-header">
+        <div>
+          <h1>Dashboard</h1>
+          <p className="muted">Trending meal picks and categories from TheMealDB</p>
+        </div>
+        <Link to="/search" className="btn-pill tonal">
+          Browse All Recipes
+        </Link>
+      </div>
 
-        <nav aria-label="Dietary Filters">
-          {dietaryFilters.map(function (diet) {
-            let isActive = selectedDiet === diet;
-            return (
-              <button
-                key={diet}
-                type="button"
-                onClick={function () {
-                  handleDietClick(diet);
-                }}
-                aria-pressed={isActive}
+      {featured && (
+        <section className="hero-card">
+          <img src={featured.strMealThumb} alt={featured.strMeal} />
+          <div className="hero-body">
+            <span className="muted">Recipe of the Day</span>
+            <h2>{featured.strMeal}</h2>
+            <p className="muted">
+              {featured.strCategory} · {featured.strArea}
+            </p>
+            <div>
+              <Link to={`/recipe/${featured.idMeal}`} className="btn-pill">
+                Open Recipe Details
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <h2 className="section-title">Popular Categories</h2>
+      <section className="cards-grid">
+        {categories.map((cat) => (
+          <article key={cat.idCategory} className="recipe-card">
+            <img src={cat.strCategoryThumb} alt={cat.strCategory} />
+            <div className="recipe-card-body">
+              <h3>{cat.strCategory}</h3>
+              <Link
+                to={`/search?q=${encodeURIComponent(cat.strCategory)}`}
+                className="btn-pill tonal"
               >
-                {diet}
-              </button>
-            );
-          })}
-          {selectedDiet && (
-            <button
-              type="button"
-              onClick={function () {
-                setSelectedDiet("");
-              }}
-            >
-              Clear Filter
-            </button>
-          )}
-        </nav>
-      </section>
-
-      <section aria-label="Featured Recipes">
-        {visibleRecipes.map(function (recipe) {
-          return (
-            <article key={recipe.id}>
-              <h2>
-                <Link to={"/recipe/" + recipe.id}>{recipe.title}</Link>
-              </h2>
-              <p>{recipe.summary}</p>
-            </article>
-          );
-        })}
+                Explore {cat.strCategory}
+              </Link>
+            </div>
+          </article>
+        ))}
       </section>
     </main>
   );

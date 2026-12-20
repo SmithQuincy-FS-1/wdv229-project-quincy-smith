@@ -1,74 +1,101 @@
-// src/pages/UserSettingsPage.jsx
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+
+const SETTINGS_KEY = "flavorFinderSettings";
+const BOOKMARKS_KEY = "flavorFinderBookmarks";
 
 export default function UserSettingsPage() {
-  let [notificationsEnabled, setNotificationsEnabled] = useState(true);
-  let [metricUnits, setMetricUnits] = useState(false);
-  let [darkTheme, setDarkTheme] = useState(false);
-  let [mealPrepMode, setMealPrepMode] = useState(false);
+  const [settings, setSettings] = useState(() => {
+    const saved = localStorage.getItem(SETTINGS_KEY);
+    return saved
+      ? JSON.parse(saved)
+      : {
+          notifications: true,
+          metricUnits: false,
+          darkTheme: false,
+          defaultVegetarian: false,
+        };
+  });
 
-  function handleThemeToggle() {
-    let nextValue = !darkTheme;
-    setDarkTheme(nextValue);
+  const [bookmarks, setBookmarks] = useState(() =>
+    JSON.parse(localStorage.getItem(BOOKMARKS_KEY) || "[]")
+  );
 
-    let rootEl = document.querySelector("body");
-    if (rootEl) {
-      rootEl.dataset.theme = nextValue ? "dark" : "light";
-    }
-  }
+  useEffect(() => {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    document.body.dataset.theme = settings.darkTheme ? "dark" : "light";
+  }, [settings]);
+
+  const toggle = (key) => setSettings((prev) => ({ ...prev, [key]: !prev[key] }));
+
+  const removeBookmark = (idMeal) => {
+    const next = bookmarks.filter((m) => m.idMeal !== idMeal);
+    setBookmarks(next);
+    localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(next));
+  };
+
+  const rows = [
+    ["notifications", "Notifications", "Meal reminders and updates"],
+    ["metricUnits", "Measurement Units", "Prefer metric weights and measures"],
+    ["darkTheme", "App Theme", "Switch between light and dark Material surfaces"],
+    ["defaultVegetarian", "Default to Vegetarian", "Pre-select Vegetarian on Search"],
+  ];
 
   return (
-    <main>
-      <h1>User / Settings</h1>
-      <p>Profile: Quincy</p>
+    <main className="page">
+      <div className="page-header">
+        <div>
+          <h1>User / Settings</h1>
+          <p className="muted">Preferences and bookmarked recipes</p>
+        </div>
+      </div>
 
-      <section aria-label="App Preferences">
-        <fieldset>
-          <legend>Preferences</legend>
-
-          <label>
-            <input
-              type="checkbox"
-              checked={notificationsEnabled}
-              onChange={function (event) {
-                setNotificationsEnabled(event.target.checked);
-              }}
-            />
-            Notifications: {notificationsEnabled ? "On" : "Off"}
-          </label>
-
-          <label>
-            <input
-              type="checkbox"
-              checked={metricUnits}
-              onChange={function (event) {
-                setMetricUnits(event.target.checked);
-              }}
-            />
-            Measurement Unit: {metricUnits ? "Metric" : "US Customary"}
-          </label>
-
-          <label>
-            <input
-              type="checkbox"
-              checked={darkTheme}
-              onChange={handleThemeToggle}
-            />
-            App Theme: {darkTheme ? "Dark" : "Light"}
-          </label>
-
-          <label>
-            <input
-              type="checkbox"
-              checked={mealPrepMode}
-              onChange={function (event) {
-                setMealPrepMode(event.target.checked);
-              }}
-            />
-            Meal Prep Mode: {mealPrepMode ? "Active" : "Off"}
-          </label>
-        </fieldset>
+      <section className="settings-card">
+        {rows.map(([key, label, desc]) => (
+          <div className="setting-row" key={key}>
+            <div>
+              <strong>{label}</strong>
+              <p className="muted">{desc}</p>
+            </div>
+            <label className="switch">
+              <input
+                type="checkbox"
+                checked={Boolean(settings[key])}
+                onChange={() => toggle(key)}
+              />
+              <span className="switch-track" />
+            </label>
+          </div>
+        ))}
       </section>
+
+      <h2 className="section-title">Bookmarked Recipes</h2>
+      {bookmarks.length === 0 ? (
+        <p className="muted">No saved recipes yet. Open any meal and tap Bookmark Recipe.</p>
+      ) : (
+        <section className="cards-grid">
+          {bookmarks.map((meal) => (
+            <article key={meal.idMeal} className="recipe-card">
+              <img src={meal.strMealThumb} alt={meal.strMeal} />
+              <div className="recipe-card-body">
+                <h3>{meal.strMeal}</h3>
+                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                  <Link to={`/recipe/${meal.idMeal}`} className="btn-pill tonal">
+                    Open
+                  </Link>
+                  <button
+                    type="button"
+                    className="btn-pill outline"
+                    onClick={() => removeBookmark(meal.idMeal)}
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </section>
+      )}
     </main>
   );
 }

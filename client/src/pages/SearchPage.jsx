@@ -1,81 +1,91 @@
-// src/pages/SearchPage.jsx
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import { recipes, dietaryFilters } from "../data/recipes";
+import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import axios from "axios";
+
+const CHIPS = ["All", "Vegetarian", "Chicken", "Seafood", "Pasta", "Beef"];
 
 export default function SearchPage() {
-  let [searchTerm, setSearchTerm] = useState("");
-  let [activeDiet, setActiveDiet] = useState("");
+  const [searchParams] = useSearchParams();
+  const savedSettings = JSON.parse(localStorage.getItem("flavorFinderSettings") || "{}");
+  const initialQuery = searchParams.get("q") ?? (savedSettings.defaultVegetarian ? "Vegetarian" : "");
 
-  let filteredRecipes = recipes.filter(function (recipe) {
-    let matchesQuery =
-      recipe.title.toLowerCase().includes(searchTerm.trim().toLowerCase()) ||
-      recipe.diet.toLowerCase().includes(searchTerm.trim().toLowerCase());
+  const [query, setQuery] = useState(initialQuery);
+  const [activeChip, setActiveChip] = useState(initialQuery || "All");
+  const [meals, setMeals] = useState([]);
 
-    let matchesDiet = activeDiet
-      ? recipe.diet.toLowerCase() === activeDiet.toLowerCase() ||
-        recipe.dietaryTags.includes(activeDiet)
-      : true;
+  const loadMeals = (term) => {
+    axios
+      .get(`https://www.themealdb.com/api/json/v1/1/search.php?s=${encodeURIComponent(term)}`)
+      .then((res) => setMeals(res.data.meals || []));
+  };
 
-    return matchesQuery && matchesDiet;
-  });
+  useEffect(() => {
+    loadMeals(initialQuery);
+  }, [initialQuery]);
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+    setActiveChip(query || "All");
+    loadMeals(query);
+  };
+
+  const handleChip = (chip) => {
+    const nextTerm = chip === "All" ? "" : chip;
+    setActiveChip(chip);
+    setQuery(nextTerm);
+    loadMeals(nextTerm);
+  };
 
   return (
-    <main>
-      <section aria-label="Search Controls">
-        <h1>Search</h1>
-        <label htmlFor="recipe-search-input">Search Recipes</label>
+    <main className="page">
+      <div className="page-header">
+        <div>
+          <h1>Search Recipes</h1>
+          <p className="muted">Filter by keyword or dietary category</p>
+        </div>
+      </div>
+
+      <form className="search-pill" onSubmit={handleSearch}>
         <input
-          id="recipe-search-input"
           type="search"
-          value={searchTerm}
-          placeholder="Search"
-          onChange={function (event) {
-            setSearchTerm(event.target.value);
-          }}
+          placeholder="Search dishes (e.g., Lamb, Pasta, Soup)..."
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
         />
+        <button type="submit" className="btn-pill">
+          Search
+        </button>
+      </form>
 
-        <nav aria-label="Search Dietary Filters">
-          {dietaryFilters.map(function (diet) {
-            let isSelected = activeDiet === diet;
-            return (
-              <button
-                key={diet}
-                type="button"
-                aria-pressed={isSelected}
-                onClick={function () {
-                  if (activeDiet === diet) {
-                    setActiveDiet("");
-                  } else {
-                    setActiveDiet(diet);
-                  }
-                }}
-              >
-                {diet}
-              </button>
-            );
-          })}
-        </nav>
-      </section>
+      <div className="chip-row">
+        {CHIPS.map((chip) => (
+          <button
+            key={chip}
+            type="button"
+            className={`chip-pill ${activeChip === chip ? "active" : ""}`}
+            onClick={() => handleChip(chip)}
+          >
+            {chip}
+          </button>
+        ))}
+      </div>
 
-      <section aria-label="Popular Recipes">
-        <h2>Popular Recipes</h2>
-        {filteredRecipes.length === 0 ? (
-          <p>No matching recipes found.</p>
-        ) : (
-          filteredRecipes.map(function (recipe) {
-            return (
-              <article key={recipe.id}>
-                <h3>
-                  <Link to={"/recipe/" + recipe.id}>{recipe.title}</Link>
-                </h3>
-                <p>{recipe.summary}</p>
-              </article>
-            );
-          })
-        )}
+      <section className="cards-grid">
+        {meals.map((meal) => (
+          <article key={meal.idMeal} className="recipe-card">
+            <img src={meal.strMealThumb} alt={meal.strMeal} />
+            <div className="recipe-card-body">
+              <h3>{meal.strMeal}</h3>
+              <p className="muted">
+                {meal.strCategory} · {meal.strArea}
+              </p>
+              <Link to={`/recipe/${meal.idMeal}`} className="btn-pill tonal">
+                View Recipe
+              </Link>
+            </div>
+          </article>
+        ))}
       </section>
     </main>
   );
 }
-
